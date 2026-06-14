@@ -12,13 +12,13 @@
 
 </div>
 
-This is the release code for our one-shot MoE expert-pruning study. The code path here is intentionally narrow: run one calibration pass, score every expert inside each MoE layer, remove the lowest-scoring experts uniformly per layer, save a normal Hugging Face checkpoint, and optionally evaluate it.
+This repo accompanies our work on one-shot pruning for MoE language models. The question we focus on is practical: after one calibration pass, how should experts be scored before pruning?
 
-The paper's main point is not that one expert score always wins. Expert scores keep or remove three kinds of information: how often an expert is routed to, how strongly the router gates it, and how large the expert output is. For task-agnostic pruning, where the pruned model should stay balanced across many downstream tasks, our experiments favor scores that average over the tokens already routed to an expert and drop the gate weight. In this release, that means **MAN** and **MSAN** are the recommended starting points.
+We view existing scores through three signals: how often an expert is routed to, how much gate weight it receives, and how large its output is. We also provide a clean selection principle. For task-agnostic pruning, routed-token averages without gate weights are usually the better choice; in this repo, that means **MAN** and **MSAN**. For task-specific pruning, matched calibration data can make routing frequency and gate weights useful. The code implements these criteria, removes the lowest-scoring experts per layer, and saves a standard Hugging Face checkpoint.
 
 ## Score
 
-For expert `j` in one MoE layer, the unified score is
+For expert <em>j</em> in one MoE layer, the unified score is
 
 ```math
 S_j(b,\alpha,\beta)
@@ -31,26 +31,26 @@ S_j(b,\alpha,\beta)
 N_j = \sum_{t=1}^{M}\mathbf{1}[j \in \mathcal{E}_t].
 ```
 
-`M` is the number of calibration tokens, `\mathcal{E}_t` is the top-k routed expert set for token `t`, `g_{j,t}` is the selected router weight, and `f_{j,t}` is expert `j`'s output on that token.
+Here, <em>M</em> is the number of calibration tokens, <em>E</em><sub>t</sub> is the top-k routed expert set for token <em>t</em>, <em>g</em><sub>j,t</sub> is the selected router weight, and <em>f</em><sub>j,t</sub> is expert <em>j</em>'s output on that token.
 
 The hyperparameters choose what information the score keeps:
 
 | Parameter | Meaning |
 | --- | --- |
-| `b=0` | keep routing frequency through a routed-token sum |
-| `b=1` | average over routed tokens, suppressing raw routing frequency |
-| `alpha=0` | ignore gate weights |
-| `alpha>0` | keep gate-weight information |
-| `beta=0` | routing/gate-only score |
-| `beta=1` | activation norm |
-| `beta=2` | squared activation norm |
+| <em>b</em> = 0 | keep routing frequency through a routed-token sum |
+| <em>b</em> = 1 | average over routed tokens, suppressing raw routing frequency |
+| <em>&alpha;</em> = 0 | ignore gate weights |
+| <em>&alpha;</em> &gt; 0 | keep gate-weight information |
+| <em>&beta;</em> = 0 | routing/gate-only score |
+| <em>&beta;</em> = 1 | activation norm |
+| <em>&beta;</em> = 2 | squared activation norm |
 
 The two task-agnostic criteria exposed by name are:
 
 | Criterion | Formula | CLI name |
 | --- | --- | --- |
-| Mean Activation Norm | `MAN = S(1, 0, 1)` | `man` |
-| Mean Squared Activation Norm | `MSAN = S(1, 0, 2)` | `msan` |
+| Mean Activation Norm | MAN = S(1, 0, 1) | `man` |
+| Mean Squared Activation Norm | MSAN = S(1, 0, 2) | `msan` |
 
 `msan` is the default in the wrapper. `man` is also a good task-agnostic choice.
 
@@ -125,7 +125,7 @@ artifacts/unified/<model>/<dataset>/samples_<N>/pruned_models/<criterion>-seed_<
 
 ### Custom unified score
 
-Use `unified` when you want to set `b`, `alpha`, and `beta` directly:
+Use `unified` when you want to set <em>b</em>, <em>&alpha;</em>, and <em>&beta;</em> directly:
 
 ```bash
 python src/prune.py \
@@ -141,7 +141,7 @@ python src/prune.py \
   --profile false
 ```
 
-That command is equivalent to MSAN. Changing `--unified-beta 1` gives MAN. If you are pruning for a specific capability and the calibration set is matched to that capability, scores with `b=0` or `alpha>0` retain more routing and gate information.
+That command is equivalent to MSAN. Changing `--unified-beta 1` gives MAN. If you are pruning for a specific capability and the calibration set is matched to that capability, scores with <em>b</em> = 0 or <em>&alpha;</em> &gt; 0 retain more routing and gate information.
 
 ## Evaluation
 
