@@ -1,0 +1,80 @@
+[project]
+name = "unified-moe-pruning"
+version = "0.1.0"
+description = "Unified scoring formulation for one-shot MoE expert pruning."
+readme = "README.md"
+authors = [
+    { name = "Zongfang Liu" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.7.0",
+    "datasets>=3.6.0, <4.0.0",
+    "python-dotenv>=1.1.0",
+    "torch==2.7.1; python_version < '3.13'",
+    "torch==2.8.0; python_version >= '3.13'",
+    "transformers==5.0.0",
+]
+
+[project.optional-dependencies]
+eval = [
+    "crfm-helm",
+    "evalplus[vllm]>=0.3.1",
+    "evalscope",
+    "httpx[socks]",
+    "livecodebench",
+    "lm-eval[vllm,api]>=0.4.9.1",
+    "vllm==0.10.0; python_version < '3.13'",
+    "vllm==0.10.2; python_version >= '3.13'",
+]
+reap = [
+    "crfm-helm",
+    "deepspeed>=0.17.4",
+    "evalplus[vllm]>=0.3.1",
+    "evalscope",
+    "hatchling>=1.27.0",
+    "httpx[socks]",
+    "jupyter>=1.1.1",
+    "livecodebench",
+    "lm-eval[vllm,api]>=0.4.9.1",
+    "matplotlib>=3.10.3",
+    "seaborn>=0.13.2",
+    "trl>=0.21.0",
+    "umap-learn>=0.5.7",
+    "vllm==0.10.0; python_version < '3.13'",
+    "vllm==0.10.2; python_version >= '3.13'",
+    "wandb>=0.21.1",
+]
+flash = [
+    "flash-attn>=2.8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src"]
+sources = ["src"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/experiments",
+    "/scripts",
+    "/config",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+    "/.gitmodules",
+]
+
+[project.entry-points."vllm.general_plugins"]
+transformers_5_tokenizer_compat = "model_util:register_vllm_transformers_compat"
+
+[tool.ruff]
+line-length = 88
+select = ["SIM"]

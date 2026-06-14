@@ -1,0 +1,15 @@
+[submodule "third-party/evalplus"]
+	path = third-party/evalplus
+	url = https://github.com/mklasby/evalplus.git
+
+[submodule "third-party/LiveCodeBench"]
+	path = third-party/LiveCodeBench
+	url = https://github.com/mklasby/LiveCodeBench.git
+
+[submodule "third-party/helm"]
+	path = third-party/helm
+	url = https://github.com/mklasby/helm.git
+
+[submodule "third-party/evalscope"]
+	path = third-party/evalscope
+	url = https://github.com/mklasby/evalscope.git
