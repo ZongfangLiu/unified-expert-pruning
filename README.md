@@ -7,12 +7,13 @@
 <p>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%2B-blue" alt="Python 3.12+"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/transformers-5.0.0-orange" alt="Transformers 5.0.0"></a>
+  <a href="https://arxiv.org/abs/2606.15716"><img src="https://img.shields.io/badge/arXiv-2606.15716-b31b1b" alt="arXiv:2606.15716"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-black" alt="License: Apache 2.0"></a>
 </p>
 
 </div>
 
-This repo accompanies our work on one-shot pruning for MoE language models. The question we focus on is practical: after one calibration pass, how should experts be scored before pruning?
+This repo accompanies our [paper](https://arxiv.org/abs/2606.15716) on one-shot pruning for MoE language models. The question we focus on is practical: after one calibration pass, how should experts be scored before pruning?
 
 We view existing scores through three signals: how often an expert is routed to, how much gate weight it receives, and how large its output is. We also provide a clean selection principle. For task-agnostic pruning, routed-token averages without gate weights are usually the better choice; in this repo, that means **MAN** and **MSAN**. For task-specific pruning, matched calibration data can make routing frequency and gate weights useful. The code implements these criteria, removes the lowest-scoring experts per layer, and saves a standard Hugging Face checkpoint.
 
@@ -198,6 +199,22 @@ The current model helpers cover the architectures used in the release experiment
 ## Acknowledgement
 
 This release builds on open-source MoE pruning and evaluation infrastructure. We thank the original authors for making their implementations available.
+
+## Citation
+
+If this repository or paper is useful for your work, please cite:
+
+```bibtex
+@misc{liu2026scoreexpertsoneshotmoe,
+      title={How to Score Experts for One-Shot MoE Expert Pruning: A Unified Formulation and Selection Principle},
+      author={Zongfang Liu and Jinghui Zhang and Zijian Ma and Guangyi Chen and Xin Yuan},
+      year={2026},
+      eprint={2606.15716},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2606.15716},
+}
+```
 
 ## License
 
